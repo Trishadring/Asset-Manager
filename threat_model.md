@@ -26,7 +26,7 @@ Assumptions for security review:
 
 - **Production entry points:** `artifacts/api-server/src/index.ts`, `artifacts/api-server/src/app.ts`, `artifacts/api-server/src/routes/index.ts`, `artifacts/accounting/src/App.tsx`
 - **Highest-risk areas:** `artifacts/api-server/src/lib/manapool-oauth.ts`, `artifacts/api-server/src/routes/manapick.ts`, `artifacts/api-server/src/routes/manapick-oauth.ts`
-- **Public surfaces:** `/api/healthz`, `/api/healthz/env` (reports only whether the OAuth credentials and cookie key are configured; never environment variable names or values), and the ManaPick OAuth, order, enrich, and ship routes. The ship and order routes require a valid Manapool session cookie.
+- **Public surfaces:** `/api/healthz`, `/api/healthz/env` (reports only whether the OAuth credentials and cookie key are configured; never environment variable names or values), and the ManaPick OAuth, order, enrich, and ship routes. The ship, order, and enrich routes require a valid Manapool session cookie. Every response carries a strict `Content-Security-Policy` (scripts and connections limited to this origin, images limited to Scryfall's CDN) and, over TLS, `Strict-Transport-Security`. In production, CORS allows no cross-origin callers unless `CORS_ORIGINS` is set.
 
 ## Threat Categories
 
@@ -36,7 +36,7 @@ The OAuth `state` cookie must be bound to the browser that started the flow, and
 
 ### Tampering
 
-The ship route marks a Manapool order fulfilled. It must only run with the cookie's access token, and tracking input must be sent to Manapool as data rather than reflected into an HTML response.
+The ship route marks a Manapool order fulfilled. It must only run with the cookie's access token, and tracking input must be sent to Manapool as data rather than reflected into an HTML response. The order ID is restricted to `[A-Za-z0-9_-]{1,64}` and URL-encoded before it is placed in the upstream path, and the tracking number is length-capped and URL-encoded in the USPS link.
 
 ### Information Disclosure
 

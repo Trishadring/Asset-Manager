@@ -7,5 +7,6 @@
  */
 
 export interface ManaPickShipInput {
+  /** @maxLength 64 */
   tracking_number?: string;
 }
