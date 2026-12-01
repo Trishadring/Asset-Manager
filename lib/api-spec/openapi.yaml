@@ -94,6 +94,8 @@ paths:
       operationId: getManapickSets
       tags: [ManaPick]
       summary: Get card sets used by ManaPick
+      security:
+        - ManaPoolSession: []
       responses:
         "200":
           description: Scryfall set data used for order sorting.
@@ -101,6 +103,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ManaPickSetsResponse"
+        "401":
+          description: This browser session is not connected to Manapool.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
   /manapick/enrich:
     post:
       operationId: enrichManapickCards

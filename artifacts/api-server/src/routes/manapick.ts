@@ -16,6 +16,7 @@ const router: IRouter = Router();
 
 const MANAPOOL_BASE = "https://manapool.com/api/v1";
 const SCRYFALL_BASE = "https://api.scryfall.com";
+const SCRYFALL_TIMEOUT_MS = 15_000;
 
 const FINISH_LABELS: Record<string, string> = {
   NF: "nonfoil",
@@ -135,8 +136,16 @@ router.get("/manapick/orders", async (req, res): Promise<void> => {
 });
 
 // GET /api/manapick/sets
-// Scryfall sets for sorting and display (cached 1h)
-router.get("/manapick/sets", async (_req, res): Promise<void> => {
+// Scryfall sets for sorting and display (cached 1h). Requires a Manapool
+// session so the route can't be used as an open Scryfall proxy.
+router.get("/manapick/sets", async (req, res): Promise<void> => {
+  res.set("Cache-Control", "no-store");
+  const accessToken = await getManapoolAccessToken(req);
+  if (!accessToken) {
+    res.status(401).json({ error: "Connect to Manapool to continue." });
+    return;
+  }
+
   const sets = await getScryfallSets();
   res.json(GetManapickSetsResponse.parse({ sets }));
 });
@@ -185,6 +194,7 @@ router.post("/manapick/enrich", async (req, res): Promise<void> => {
         method: "POST",
         headers: { "Content-Type": "application/json", "User-Agent": "TCGAccounting/1.0" },
         body: JSON.stringify({ identifiers: sfIds }),
+        signal: AbortSignal.timeout(SCRYFALL_TIMEOUT_MS),
       });
 
       req.log.info(
