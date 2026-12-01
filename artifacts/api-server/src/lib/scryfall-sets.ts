@@ -19,6 +19,7 @@ async function fetchSets(): Promise<CacheEntry> {
   try {
     const r = await fetch("https://api.scryfall.com/sets", {
       headers: { "User-Agent": "TCGAccounting/1.0" },
+      signal: AbortSignal.timeout(15_000),
     });
     if (!r.ok) return cache ?? { byCode: {}, nameToCode: new Map(), fetchedAt: now };
 

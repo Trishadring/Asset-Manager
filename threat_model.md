@@ -26,7 +26,7 @@ Assumptions for security review:
 
 - **Production entry points:** `artifacts/api-server/src/index.ts`, `artifacts/api-server/src/app.ts`, `artifacts/api-server/src/routes/index.ts`, `artifacts/accounting/src/App.tsx`
 - **Highest-risk areas:** `artifacts/api-server/src/lib/manapool-oauth.ts`, `artifacts/api-server/src/routes/manapick.ts`, `artifacts/api-server/src/routes/manapick-oauth.ts`
-- **Public surfaces:** `/api/healthz`, `/api/healthz/env` (reports only whether the OAuth credentials and cookie key are configured; never environment variable names or values), and the ManaPick OAuth, order, enrich, and ship routes. The ship, order, and enrich routes require a valid Manapool session cookie. Every response carries a strict `Content-Security-Policy` (scripts and connections limited to this origin, images limited to Scryfall's CDN) and, over TLS, `Strict-Transport-Security`. In production, CORS allows no cross-origin callers unless `CORS_ORIGINS` is set.
+- **Public surfaces:** `/api/healthz`, `/api/healthz/env` (reports only whether the OAuth credentials and cookie key are configured; never environment variable names or values), and the ManaPick OAuth, order, sets, enrich, and ship routes. The ship, order, sets, and enrich routes require a valid Manapool session cookie, so every route that calls Scryfall is behind seller auth. Every response carries a strict `Content-Security-Policy` (scripts and connections limited to this origin, images limited to Scryfall's CDN) and, over TLS, `Strict-Transport-Security`. In production, CORS allows no cross-origin callers unless `CORS_ORIGINS` is set.
 
 ## Threat Categories
 
