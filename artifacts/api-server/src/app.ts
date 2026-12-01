@@ -6,6 +6,7 @@ import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { staticLimiter } from "./lib/rate-limit";
 import { parseAllowedOrigins, securityHeaders } from "./lib/security-headers";
 
 const app: Express = express();
@@ -53,6 +54,7 @@ app.use("/api", router);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const accountingDist = path.resolve(__dirname, "../../accounting/dist/public");
 
+app.use(staticLimiter);
 app.use(express.static(accountingDist, { index: false }));
 app.use("/accounting", express.static(accountingDist, { index: false }));
 app.use((req, res, next) => {

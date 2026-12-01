@@ -44,7 +44,7 @@ Order responses include buyer shipping details. Errors and logs must not include
 
 ### Denial of Service
 
-Order fetch and Scryfall enrichment can fan out into many upstream requests. Those routes should keep their existing batch limits so one browser cannot unbounded-loop the seller's Manapool or Scryfall quota.
+Order fetch and Scryfall enrichment can fan out into many upstream requests. Those routes should keep their existing batch limits so one browser cannot unbounded-loop the seller's Manapool or Scryfall quota. Every `/api` route and the static/SPA fallback also carry per-IP rate limits (`artifacts/api-server/src/lib/rate-limit.ts`): a baseline of 240 requests a minute, plus stricter limits on OAuth start/callback (30 per 15 minutes), orders (10 a minute), enrich (60 a minute), sets (30 a minute), and ship (120 a minute). Over-limit requests get a 429 with `Retry-After`. Counters live in memory, so limits apply per server instance, and the client IP comes from `trust proxy` (one hop).
 
 ### Elevation of Privilege
 
