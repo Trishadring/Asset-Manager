@@ -91,12 +91,25 @@ export const GetManapickOrdersResponse = zod.object({
 /**
  * @summary Mark a Manapool order as shipped
  */
+export const shipManapickOrderPathIdMax = 64;
+
+export const shipManapickOrderPathIdRegExp = new RegExp("^[A-Za-z0-9_-]+$");
+
 export const ShipManapickOrderParams = zod.object({
-  id: zod.coerce.string(),
+  id: zod.coerce
+    .string()
+    .min(1)
+    .max(shipManapickOrderPathIdMax)
+    .regex(shipManapickOrderPathIdRegExp),
 });
 
+export const shipManapickOrderBodyTrackingNumberMax = 64;
+
 export const ShipManapickOrderBody = zod.object({
-  tracking_number: zod.string().optional(),
+  tracking_number: zod
+    .string()
+    .max(shipManapickOrderBodyTrackingNumberMax)
+    .optional(),
 });
 
 export const ShipManapickOrderResponse = zod.object({

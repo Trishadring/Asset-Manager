@@ -35,7 +35,11 @@ try {
     platform: "node",
     format: "esm",
     bundle: true,
-    packages: "external",
+    // Bundle dependencies (including workspace packages such as @workspace/api-zod,
+    // which ship TypeScript source) so tests run from the temp directory.
+    banner: {
+      js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);",
+    },
     logLevel: "warning",
   });
   const files = (await readdir(outDir, { recursive: true }))

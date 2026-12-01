@@ -144,6 +144,13 @@ router.get("/manapick/sets", async (_req, res): Promise<void> => {
 // POST /api/manapick/enrich
 // Batch Scryfall lookup using /cards/collection (up to 75 per call)
 router.post("/manapick/enrich", async (req, res): Promise<void> => {
+  // Only connected sellers may use this route as a Scryfall proxy.
+  const accessToken = await getManapoolAccessToken(req);
+  if (!accessToken) {
+    res.status(401).json({ error: "Connect to Manapool to continue." });
+    return;
+  }
+
   const input = EnrichManapickCardsBody.safeParse(req.body);
   if (!input.success) {
     res.status(400).json({ error: input.error.message });
@@ -243,16 +250,16 @@ router.post("/manapick/orders/:id/ship", async (req, res): Promise<void> => {
     return;
   }
   const orderId = params.data.id;
-  const tracking_number = parsedBody.data.tracking_number ?? "";
+  const tracking_number = (parsedBody.data.tracking_number ?? "").trim();
 
   const body: Record<string, unknown> = { status: "shipped", tracking_company: "USPS" };
-  if (tracking_number.trim()) {
-    body["tracking_number"] = tracking_number.trim();
-    body["tracking_url"] = `https://tools.usps.com/go/TrackConfirmAction?tLabels=${tracking_number.trim()}`;
+  if (tracking_number) {
+    body["tracking_number"] = tracking_number;
+    body["tracking_url"] = `https://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(tracking_number)}`;
   }
 
   try {
-    const r = await fetch(`${MANAPOOL_BASE}/seller/orders/${orderId}/fulfillment`, {
+    const r = await fetch(`${MANAPOOL_BASE}/seller/orders/${encodeURIComponent(orderId)}/fulfillment`, {
       method: "PUT",
       headers: { ...mpHeaders(accessToken), "Content-Type": "application/json" },
       body: JSON.stringify(body),

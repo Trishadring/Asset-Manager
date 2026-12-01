@@ -6,19 +6,13 @@ import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { parseAllowedOrigins, securityHeaders } from "./lib/security-headers";
 
 const app: Express = express();
 
 app.set("trust proxy", 1);
 
-app.use((_req, res, next) => {
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "DENY");
-  res.setHeader("X-XSS-Protection", "0");
-  res.setHeader("Referrer-Policy", "same-origin");
-  res.setHeader("Permissions-Policy", "geolocation=(), microphone=(), camera=()");
-  next();
-});
+app.use(securityHeaders);
 
 app.use(
   pinoHttp({
@@ -39,7 +33,10 @@ app.use(
     },
   }),
 );
-const ALLOWED_ORIGINS = process.env["CORS_ORIGINS"]?.split(",") ?? ["http://localhost:5173", "http://localhost:8080"];
+const ALLOWED_ORIGINS = parseAllowedOrigins(
+  process.env["CORS_ORIGINS"],
+  process.env["NODE_ENV"],
+);
 app.use(cors({
   credentials: true,
   origin: (origin, cb) => {
